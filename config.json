@@ -10,7 +10,7 @@
     {
       "url": "https://minecraftservery.eu/server/mcrybar/vote/Nightquie",
       "actions": [
-        "page.locator('button.is-primary').click()"
+        "page.get_by_role('button', name='Hlasovat pro server').click()"
       ]
     }
   ],
