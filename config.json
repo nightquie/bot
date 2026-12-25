@@ -3,19 +3,14 @@
     {
       "url": "https://czech-craft.eu/server/mcrybar/vote/?user=Nightquie",
       "actions": [
-        "page.get_by_role('button', name='Vote Now').click()"
-      ]
-    },
-    {
-      "url": "https://craftlist.cz/mcrybar?nickname=Nightquie",
-      "actions": [
-        "page.get_by_role('button', name='Vote').click()"
+        "page.get_by_role('checkbox', name='Souhlasím se zpracováním').check()",
+        "page.get_by_role('button', name='Hlasovat').click()"
       ]
     },
     {
       "url": "https://minecraftservery.eu/server/mcrybar/vote/Nightquie",
       "actions": [
-        "page.get_by_role('button', name='Vote').click()"
+        "page.locator('button.is-primary').click()"
       ]
     }
   ],
