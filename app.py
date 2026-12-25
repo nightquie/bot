@@ -63,10 +63,13 @@ jobs:
       - uses: actions/setup-python@v5
         with: {{ python-version: '3.12' }}
       - run: |
-          sudo apt-get update && sudo apt-get install -y libatlas-base-dev
+          sudo apt-get update && sudo apt-get install -y xvfb
           pip install -r requirements.txt
           patchright install chromium --with-deps
-      - run: python bot.py
+      - run: |
+          Xvfb :99 &
+          export DISPLAY=:99
+          python bot.py
 """
         c = base64.b64encode(yml.encode()).decode()
         requests.put(f"{GH}/contents/.github/workflows/bot.yml",
