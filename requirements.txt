@@ -2,4 +2,4 @@ patchright
 PyPasser[stealth,speech]
 ddddocr
 Pillow
-twocaptcha
+2captcha-python
