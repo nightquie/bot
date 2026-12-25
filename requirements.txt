@@ -1,2 +1,4 @@
 patchright
-PyPasser[stealth,speech]   
+PyPasser[stealth,speech]
+ddddocr
+Pillow   
