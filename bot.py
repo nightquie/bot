@@ -2,12 +2,22 @@ import json, urllib.request, os
 from datetime import datetime, timedelta
 from patchright.sync_api import sync_playwright
 from pypasser.captcha import recaptcha, turnstile
+import ddddocr
 
 user = os.environ["GH_USER"]
 repo = os.environ["GH_REPO"]
-url = f"https://api.github.com/repos/{user}/{repo}/actions/runs?status=success&per_page=1"
-data = json.loads(urllib.request.urlopen(url).read())
-runs = data.get("workflow_runs", [])
+
+# MEZERA 2,5h (přeskočí při chybě)
+try:
+    url = f"https://api.github.com/repos/{user}/{repo}/actions/runs?status=success&per_page=1"
+    data = json.loads(urllib.request.urlopen(url).read())
+    runs = data.get("workflow_runs", [])
+    if runs:
+        last = datetime.fromisoformat(runs[0]["updated_at"].replace("Z",""))
+        if datetime.utcnow() - last < timedelta(hours=2.5):
+            print("Mezera < 2,5h – skip"); exit()
+except Exception as e:
+    print(f"Gap check skipped: {e}")   
 if runs:
     last = datetime.fromisoformat(runs[0]["updated_at"].replace("Z",""))
     if datetime.utcnow() - last < timedelta(hours=2.5):
