@@ -26,7 +26,7 @@ def solve(page):
         except Exception:
             from twocaptcha import TwoCaptcha
             sk = page.locator(".g-recaptcha").get_attribute("data-sitekey")
-            token = TwoCaptcha("NOVY_API_KEY").recaptcha(
+            token = TwoCaptcha("6513517f6ffdbda1686283f0bfda7d7d").recaptcha(
                 sitekey=sk, url=page.url)["code"]
             page.evaluate(f"""
               document.querySelector(
