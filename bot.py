@@ -3,7 +3,6 @@ from datetime import datetime, timedelta
 from patchright.sync_api import sync_playwright
 from pypasser.captcha import recaptcha, turnstile
 
-# MEZERA 2,5h
 user = os.environ["GH_USER"]
 repo = os.environ["GH_REPO"]
 url = f"https://api.github.com/repos/{user}/{repo}/actions/runs?status=success&per_page=1"
@@ -24,7 +23,10 @@ cfg_url = f"https://raw.githubusercontent.com/{user}/{repo}/main/config.json"
 cfg = json.loads(urllib.request.urlopen(cfg_url).read())
 
 with sync_playwright() as pw:
-    page = pw.chromium.launch(headless=True).new_page()
+    page = pw.chromium.launch(
+        headless=False,
+        args=["--no-sandbox", "--disable-gpu"]
+    ).new_page()
     for site in cfg["sites"]:
         page.goto(site["url"], timeout=45000)
         solve(page)
