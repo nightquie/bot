@@ -56,14 +56,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      GH_USER: ${{{{ github.repository_owner }}}
+      GH_USER: ${{{{ github.repository_owner }}}}}
       GH_REPO: {GH_REPO}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {{ python-version: '3.12' }}
       - run: |
-          sudo apt-get update && sudo apt-get install -y xvfb
+          sudo apt-get update && sudo apt-get install -y xvfb ffmpeg
           pip install -r requirements.txt
           patchright install chromium --with-deps
       - run: |
