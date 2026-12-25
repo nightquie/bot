@@ -7,7 +7,6 @@ import ddddocr
 user = os.environ["GH_USER"]
 repo = os.environ["GH_REPO"]
 
-# MEZERA 2,5h
 try:
     url = f"https://api.github.com/repos/{user}/{repo}/actions/runs?status=success&per_page=1"
     data = json.loads(urllib.request.urlopen(url).read())
@@ -26,7 +25,7 @@ def solve(page):
         except Exception:
             from twocaptcha import TwoCaptcha
             sk = page.locator(".g-recaptcha").get_attribute("data-sitekey")
-            token = TwoCaptcha("6513517f6ffdbda1686283f0bfda7d7d").recaptcha(
+            token = TwoCaptcha("5b935b0eff67329898b2d71036240994").recaptcha(
                 sitekey=sk, url=page.url)["code"]
             page.evaluate(f"""
               document.querySelector(
@@ -35,18 +34,14 @@ def solve(page):
     elif page.locator(".cf-turnstile").count():
         turnstile.solve(page)
 
-    # Image CAPTCHA (číslice)
     iframes = page.locator("iframe")
     for i in range(iframes.count()):
         try:
             frame = iframes.nth(i).content_frame
-            if not frame:
-                continue
+            if not frame: continue
             img = frame.locator("img")
-            if img.count() == 0:
-                continue
-            if frame.locator("[id='1']").count() == 0:
-                continue
+            if img.count() == 0: continue
+            if frame.locator("[id='1']").count() == 0: continue
             img_bytes = img.first.screenshot()
             ocr = ddddocr.DdddOcr(show_ad=False)
             text = ocr.classification(img_bytes)
@@ -60,6 +55,21 @@ def solve(page):
         except Exception:
             continue
 
+def safe_action(page, act):
+    try:
+        eval(act)
+    except Exception as e:
+        print(f"Action failed: {e}")
+        m = re.search(r"get_by_role\('button',\s*name='([^']+)'\)\.click\(\)", act)
+        if m:
+            page.evaluate(f"""
+                [...document.querySelectorAll('button')].find(
+                    b => b.textContent.trim().includes('{m.group(1)}')
+                )?.click()
+            """)
+        else:
+            raise
+
 cfg_url = f"https://raw.githubusercontent.com/{user}/{repo}/main/config.json"
 cfg = json.loads(urllib.request.urlopen(cfg_url).read())
 
@@ -72,6 +82,6 @@ with sync_playwright() as pw:
         page.goto(site["url"], timeout=45000)
         solve(page)
         for act in site["actions"]:
-            eval(act)
+            safe_action(page, act)
         page.wait_for_timeout(2000)
     page.close()   
