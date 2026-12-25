@@ -25,9 +25,19 @@ if runs:
 
 def solve(page):
     if page.locator(".g-recaptcha").count():
-        recaptcha.v2.solve(page)
+        try:
+            recaptcha.v2.solve(page)
+        except Exception:
+            from twocaptcha import TwoCaptcha
+            sk = page.locator(".g-recaptcha").get_attribute("data-sitekey")
+            token = TwoCaptcha("TVUJ_API_KEY").recaptcha(
+                sitekey=sk, url=page.url)["code"]
+            page.evaluate(f"""
+              document.querySelector(
+                'textarea[name="g-recaptcha-response"]').value = "{token}"
+            """)
     elif page.locator(".cf-turnstile").count():
-        turnstile.solve(page)
+        turnstile.solve(page)   
 
 cfg_url = f"https://raw.githubusercontent.com/{user}/{repo}/main/config.json"
 cfg = json.loads(urllib.request.urlopen(cfg_url).read())
