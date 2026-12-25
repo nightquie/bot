@@ -46,7 +46,7 @@ def sched():
         save_cfg(cfg)
         lines = "\n".join(
             f"    - cron: '0 {s:02d} * * *'" for s in request.json["slots"])
-        yml = f"""name: Bot
+        yml = """name: Bot
 on:
   schedule:
 {lines}
@@ -56,7 +56,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      GH_USER: ${{{{ github.repository_owner }}}}}
+      GH_USER: ${{ github.repository_owner }}
       GH_REPO: {GH_REPO}
     steps:
       - uses: actions/checkout@v4
@@ -70,7 +70,7 @@ jobs:
           Xvfb :99 &
           export DISPLAY=:99
           python bot.py
-"""
+""".replace("{lines}", lines).replace("{GH_REPO}", GH_REPO)
         c = base64.b64encode(yml.encode()).decode()
         requests.put(f"{GH}/contents/.github/workflows/bot.yml",
                      headers=H, json={"message":"upd","content":c})
