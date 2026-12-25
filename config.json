@@ -10,6 +10,8 @@
     {
       "url": "https://minecraftservery.eu/server/mcrybar/vote/Nightquie",
       "actions": [
+        "page.keyboard.press('Escape')",
+        "page.wait_for_timeout(1000)",
         "page.get_by_role('button', name='Hlasovat pro server').click()"
       ]
     }
