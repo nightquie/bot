@@ -3,7 +3,7 @@
     {
       "url": "https://czech-craft.eu/server/mcrybar/vote/?user=Nightquie",
       "actions": [
-        "page.get_by_role('button', name='Vote').click()"
+        "page.get_by_role('button', name='Vote Now').click()"
       ]
     },
     {
