@@ -1,4 +1,5 @@
 patchright
 PyPasser[stealth,speech]
 ddddocr
-Pillow   
+Pillow
+twocaptcha-python   
