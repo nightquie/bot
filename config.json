@@ -1,0 +1,23 @@
+{
+  "sites": [
+    {
+      "url": "https://web1.cz",
+      "actions": [
+        "page.get_by_role('button', name='Přihlásit').click()"
+      ]
+    },
+    {
+      "url": "https://web2.cz",
+      "actions": [
+        "page.get_by_role('button', name='Koupit').click()"
+      ]
+    },
+    {
+      "url": "https://web3.cz",
+      "actions": [
+        "page.get_by_text('Přijmout').click()"
+      ]
+    }
+  ],
+  "schedule": [6, 12, 18, 23]
+}   
