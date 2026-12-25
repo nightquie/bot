@@ -25,7 +25,7 @@ def solve(page):
         except Exception:
             from twocaptcha import TwoCaptcha
             sk = page.locator(".g-recaptcha").get_attribute("data-sitekey")
-            token = TwoCaptcha("5b935b0eff67329898b2d71036240994").recaptcha(
+            token = TwoCaptcha("6513517f6ffdbda1686283f0bfda7d7d").recaptcha(
                 sitekey=sk, url=page.url)["code"]
             page.evaluate(f"""
               document.querySelector(
