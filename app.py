@@ -68,6 +68,7 @@ def sched():
         yml += "    env:\n"
         yml += "      GH_USER: ${{ github.repository_owner }}\n"
         yml += "      GH_REPO: " + GH_REPO + "\n"
+        yml += "      GH_TOKEN: ${{ secrets.GH_TOKEN }}\n"
         yml += "    steps:\n"
         yml += "      - uses: actions/checkout@v4\n"
         yml += "      - uses: actions/setup-python@v5\n"
@@ -95,6 +96,15 @@ def sched():
 def hist():
     d = requests.get(GH + "/actions/runs?per_page=20", headers=H, timeout=30).json()
     return jsonify(d.get("workflow_runs", [])[:20])
+
+@app.route("/api/results")
+def results():
+    try:
+        r = requests.get(GH + "/contents/results.json", headers=H, timeout=30)
+        data = r.json()
+        return jsonify(json.loads(base64.b64decode(data["content"])))
+    except Exception:
+        return jsonify({"time":"", "results":[]})
 
 @app.route("/")
 def ui():
@@ -176,6 +186,10 @@ header h1{font-size:1.4em;font-weight:800;letter-spacing:-.8px}
 <div class="card-header"><span class="card-title">Historie</span><span class="card-sub" id="histCount"></span></div>
 <div id="hist"></div>
 </div>
+<div class="card" id="sitesCard" style="display:none">
+<div class="card-header"><span class="card-title">Posledni beh - weby</span></div>
+<div id="sites"></div>
+</div>
 <div class="toast" id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
 <script>
 var D={mon:[],tue:[],wed:[],thu:[],fri:[],sat:[],sun:[]};
@@ -233,7 +247,7 @@ function doSave(){
     if(!r.ok) return r.json().then(function(d){showError(d.err);});
     return r.json();
   }).then(function(d){
-    if(d && d.ok){renderDays();renderHours();updateAll();showSaved();}
+    if(d&&d.ok){renderDays();renderHours();updateAll();showSaved();}
   }).catch(function(e){
     saving=false;showError('Network: '+e);
   });
@@ -271,6 +285,19 @@ function loadHist(){
     }
     el.innerHTML=html;
     document.getElementById('lastRun').textContent='Posledni: '+relTime(h[0].created_at);
+    fetch('/api/results').then(function(r2){return r2.json()}).then(function(res){
+      if(res.results&&res.results.length){
+        document.getElementById('sitesCard').style.display='block';
+        var sh='';
+        for(var j=0;j<res.results.length;j++){
+          var s=res.results[j];
+          var sI=s.status==='ok'?'&#10003;':'&#10005;';
+          var sC=s.status==='ok'?'ok':'err';
+          sh+='<div class="hist-item"><div class="hist-icon '+sC+'">'+sI+'</div><div class="hist-info"><div class="time">'+s.url+'</div>'+(s.err?'<div class="rel">'+s.err+'</div>':'')+'</div></div>';
+        }
+        document.getElementById('sites').innerHTML=sh;
+      }
+    });
   });
 }
 function relTime(iso){
