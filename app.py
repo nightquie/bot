@@ -20,7 +20,7 @@ def save_cfg(cfg):
     r = requests.put(GH + "/contents/config.json", headers=H,
                      json={"message":"upd","content":c}, timeout=30)
     if r.status_code >= 400:
-        raise Exception("Save failed: " + str(r.status_code) + " " + r.text[:200])
+        raise Exception("Save failed: " + str(r.status_code))
 
 def last_run():
     d = requests.get(GH + "/actions/runs?status=success&per_page=1",
