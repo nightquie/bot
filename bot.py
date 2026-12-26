@@ -89,6 +89,33 @@ user = os.environ["GH_USER"]
 repo = os.environ["GH_REPO"]
 gh_token = os.environ.get("GH_TOKEN", "")
 
+def gh_put(path, content_str, msg="upd"):
+    content = base64.b64encode(content_str.encode()).decode()
+    sha = None
+    try:
+        r = urllib.request.urlopen(
+            urllib.request.Request(
+                "https://api.github.com/repos/" + user + "/" + repo + "/contents/" + path,
+                headers={"Authorization":"token " + gh_token,
+                         "Accept":"application/vnd.github+json"}
+            )
+        )
+        sha = json.loads(r.read()).get("sha")
+    except Exception:
+        pass
+    payload = {"message": msg, "content": content}
+    if sha:
+        payload["sha"] = sha
+    req = urllib.request.Request(
+        "https://api.github.com/repos/" + user + "/" + repo + "/contents/" + path,
+        data=json.dumps(payload).encode(),
+        headers={"Authorization":"token " + gh_token,
+                 "Accept":"application/vnd.github+json",
+                 "Content-Type":"application/json"},
+        method="PUT"
+    )
+    urllib.request.urlopen(req)
+
 try:
     url = "https://api.github.com/repos/" + user + "/" + repo + "/actions/runs?status=success&per_page=1"
     data = json.loads(urllib.request.urlopen(url).read())
@@ -206,37 +233,25 @@ with sync_playwright() as pw:
             results.append({"url": site["url"].split("/")[2], "status": "fail", "err": str(e)[:100]})
             print("Site FAIL: " + site["url"] + " - " + str(e))
 
-    # Ulož cookies pro příští běh
+    # Ulož cookies
     try:
         cfg["cookies"] = ctx.cookies()
-        c = base64.b64encode(json.dumps(cfg, indent=2).encode()).decode()
-        req = urllib.request.Request(
-            "https://api.github.com/repos/" + user + "/" + repo + "/contents/config.json",
-            data=json.dumps({"message":"cookies","content":c}).encode(),
-            headers={"Authorization":"token " + gh_token,
-                     "Accept":"application/vnd.github+json",
-                     "Content-Type":"application/json"},
-            method="PUT"
-        )
-        urllib.request.urlopen(req)
+        gh_put("config.json", json.dumps(cfg, indent=2), "cookies")
     except Exception as e:
         print("Cookie save failed: " + str(e))
 
-    # Ulož výsledky
+    # Ulož per-site historii (max 20 běhů)
     try:
-        rd = json.dumps({"time": datetime.utcnow().isoformat(), "results": results}, indent=2)
-        content = base64.b64encode(rd.encode()).decode()
-        req = urllib.request.Request(
-            "https://api.github.com/repos/" + user + "/" + repo + "/contents/results.json",
-            data=json.dumps({"message":"results","content":content}).encode(),
-            headers={"Authorization":"token " + gh_token,
-                     "Accept":"application/vnd.github+json",
-                     "Content-Type":"application/json"},
-            method="PUT"
-        )
-        urllib.request.urlopen(req)
+        hist_url = "https://raw.githubusercontent.com/" + user + "/" + repo + "/main/vote_history.json"
+        try:
+            vote_hist = json.loads(urllib.request.urlopen(hist_url).read())
+        except Exception:
+            vote_hist = []
+        vote_hist.insert(0, {"time": datetime.utcnow().isoformat(), "results": results})
+        vote_hist = vote_hist[:20]
+        gh_put("vote_history.json", json.dumps(vote_hist, indent=2), "vote history")
     except Exception as e:
-        print("Results save failed: " + str(e))
+        print("Vote history save failed: " + str(e))
 
     page.close()
     browser.close()   
