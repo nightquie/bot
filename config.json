@@ -14,6 +14,12 @@
         "page.wait_for_timeout(1000)",
         "page.get_by_role('button', name='Hlasovat pro server').click()"
       ]
+    },
+    {
+      "url": "https://craftlist.cz/mcrybar?nickname=Nightquie",
+      "actions": [
+        "page.get_by_role('button', name='Hlasovat za server').click()"
+      ]
     }
   ],
   "days": {
