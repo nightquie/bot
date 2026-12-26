@@ -134,7 +134,7 @@ def solve(page):
         except Exception:
             from twocaptcha import TwoCaptcha
             sk = page.locator(".g-recaptcha").get_attribute("data-sitekey")
-            token = TwoCaptcha("6513517f6ffdbda1686283f0bfda7d7d").recaptcha(
+            token = TwoCaptcha("396e907ddd4e978ec3d96109467db862").recaptcha(
                 sitekey=sk, url=page.url)["code"]
             page.evaluate("document.querySelector('textarea[name=\"g-recaptcha-response\"]').value = \"" + token + "\"")
     elif page.locator(".cf-turnstile").count():
