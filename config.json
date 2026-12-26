@@ -3,7 +3,7 @@
     {
       "url": "https://czech-craft.eu/server/mcrybar/vote/?user=Nightquie",
       "actions": [
-        "page.locator('#privacy').evaluate('el => { el.checked = true; el.dispatchEvent(new Event(\"change\", {bubbles: true})) }')",
+        "page.locator('#privacy').check(force=True)",
         "page.get_by_role('button', name='Hlasovat').click()"
       ]
     },
@@ -16,5 +16,13 @@
       ]
     }
   ],
-  "schedule": [6, 12, 18, 23]
+  "days": {
+    "mon": [6,12,18,23],
+    "tue": [6,12,18,23],
+    "wed": [6,12,18,23],
+    "thu": [6,12,18,23],
+    "fri": [6,12,18,23],
+    "sat": [6,12,18,23],
+    "sun": [6,12,18,23]
+  }
 }   
