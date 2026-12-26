@@ -37,6 +37,7 @@ jobs:
     env:
       GH_USER: ${{ github.repository_owner }}
       GH_REPO: bot
+      GH_TOKEN: ${{ secrets.GH_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
