@@ -11,18 +11,20 @@ H = {"Authorization": "token " + TOKEN, "Accept": "application/vnd.github+json"}
 MIN_GAP = 150
 
 def get_cfg():
-    r = requests.get(GH + "/contents/config.json", headers=H)
+    r = requests.get(GH + "/contents/config.json", headers=H, timeout=30)
     data = r.json()
     return json.loads(base64.b64decode(data["content"]))
 
 def save_cfg(cfg):
     c = base64.b64encode(json.dumps(cfg, indent=2).encode()).decode()
-    requests.put(GH + "/contents/config.json", headers=H,
-                 json={"message":"upd","content":c})
+    r = requests.put(GH + "/contents/config.json", headers=H,
+                     json={"message":"upd","content":c}, timeout=30)
+    if r.status_code >= 400:
+        raise Exception("Save failed: " + str(r.status_code) + " " + r.text[:200])
 
 def last_run():
     d = requests.get(GH + "/actions/runs?status=success&per_page=1",
-                     headers=H).json()
+                     headers=H, timeout=30).json()
     runs = d.get("workflow_runs", [])
     return datetime.fromisoformat(runs[0]["updated_at"].replace("Z","")) if runs else None
 
@@ -41,9 +43,12 @@ def run():
 @app.route("/api/schedule", methods=["GET","POST"])
 def sched():
     if request.method == "POST":
-        cfg = get_cfg()
-        cfg["days"] = request.json["days"]
-        save_cfg(cfg)
+        try:
+            cfg = get_cfg()
+            cfg["days"] = request.json["days"]
+            save_cfg(cfg)
+        except Exception as e:
+            return jsonify({"err":"Ulozeni selhalo: " + str(e)}), 500
         day_map = {"mon":"1","tue":"2","wed":"3","thu":"4","fri":"5","sat":"6","sun":"0"}
         cron_lines = []
         for day, hours in request.json["days"].items():
@@ -78,7 +83,7 @@ def sched():
         yml += "          python bot.py\n"
         c = base64.b64encode(yml.encode()).decode()
         requests.put(GH + "/contents/.github/workflows/bot.yml",
-                     headers=H, json={"message":"upd","content":c})
+                     headers=H, json={"message":"upd","content":c}, timeout=30)
         return jsonify({"ok":1})
     cfg = get_cfg()
     return jsonify({"days": cfg.get("days", {
@@ -88,7 +93,7 @@ def sched():
 
 @app.route("/api/history")
 def hist():
-    d = requests.get(GH + "/actions/runs?per_page=20", headers=H).json()
+    d = requests.get(GH + "/actions/runs?per_page=20", headers=H, timeout=30).json()
     return jsonify(d.get("workflow_runs", [])[:20])
 
 @app.route("/")
@@ -111,6 +116,7 @@ header h1{font-size:1.4em;font-weight:800;letter-spacing:-.8px}
 .save-ind{display:flex;align-items:center;gap:6px;font-size:.75em;color:var(--dim);margin-bottom:12px;padding:0 4px;opacity:0;transition:opacity .3s}
 .save-ind.show{opacity:1}
 .save-ind .check{color:var(--green);font-weight:700}
+.save-ind .err{color:var(--red);font-weight:700}
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px;border:0;border-radius:var(--radius);font-size:1em;font-weight:700;cursor:pointer;transition:transform .1s}
 .btn:active{transform:scale(.97)}
 .btn:disabled{opacity:.5;pointer-events:none}
@@ -131,15 +137,6 @@ header h1{font-size:1.4em;font-weight:800;letter-spacing:-.8px}
 .hour-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid var(--border);background:var(--bg);font-size:.8em;font-weight:600;cursor:pointer;transition:all .15s;color:var(--dim)}
 .hour-cell.on{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 2px 10px var(--accent)40}
 .hour-cell:active{transform:scale(.9)}
-.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.cal-nav button{background:var(--bg);border:1px solid var(--border);color:var(--text);width:36px;height:36px;border-radius:10px;font-size:1.2em;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.cal-nav span{font-weight:700;font-size:.95em}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.cal-grid .hd{text-align:center;font-size:.7em;font-weight:700;color:var(--dim);padding:6px 0}
-.cal-grid .cd{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:.75em;border-radius:8px;background:var(--bg);color:var(--dim);border:1px solid transparent;position:relative}
-.cal-grid .cd.today{border-color:var(--accent);color:var(--text);font-weight:700}
-.cal-grid .cd.has-vote::after{content:'';position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:var(--green)}
-.cal-grid .cd.empty{background:transparent;border-color:transparent}
 .hist-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);font-size:.85em}
 .hist-item:last-child{border-bottom:0}
 .hist-icon{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1em;flex-shrink:0}
@@ -160,10 +157,10 @@ header h1{font-size:1.4em;font-weight:800;letter-spacing:-.8px}
 </head><body>
 <header><h1>MCrybar Vote</h1><span class="badge" id="badge">0x</span></header>
 <div class="status"><div class="pulse"></div><span>Bot aktivni</span><span class="status-time" id="lastRun"></span></div>
-<div class="save-ind" id="saveInd"><span class="check">&#10003;</span><span id="saveText"></span></div>
+<div class="save-ind" id="saveInd"><span id="saveIcon" class="check">&#10003;</span><span id="saveText"></span></div>
 <button class="btn btn-run" onclick="run()" id="runBtn"><span id="runIcon">&#9654;</span> Spustit hlasovani</button>
 <div class="card" style="margin-top:18px">
-<div class="card-header"><span class="card-title">Denni plan</span><span class="card-sub" id="slotCount"></span></div>
+<div class="card-header"><span class="card-title">Tydenni plan</span><span class="card-sub" id="slotCount"></span></div>
 <div class="days" id="days"></div>
 <div class="quick">
 <button onclick="quickSet(0)">Vyp</button>
@@ -173,12 +170,7 @@ header h1{font-size:1.4em;font-weight:800;letter-spacing:-.8px}
 <button onclick="quickSet(8)">8x</button>
 </div>
 <div class="hours" id="hours"></div>
-<div style="margin-top:12px;font-size:.72em;color:var(--dim);text-align:center">UTC - Klikni na hodinu - Presety pro vybrany den</div>
-</div>
-<div class="card">
-<div class="card-header"><span class="card-title">Kalendare</span><span class="card-sub">&#9679; = hlasovani</span></div>
-<div class="cal-nav"><button onclick="calNav(-1)">&#8249;</button><span id="calTitle"></span><button onclick="calNav(1)">&#8250;</button></div>
-<div class="cal-grid" id="calGrid"></div>
+<div style="margin-top:12px;font-size:.72em;color:var(--dim);text-align:center">UTC - Klikni na hodinu - Opakuje se kazdy tyden</div>
 </div>
 <div class="card">
 <div class="card-header"><span class="card-title">Historie</span><span class="card-sub" id="histCount"></span></div>
@@ -187,13 +179,12 @@ header h1{font-size:1.4em;font-weight:800;letter-spacing:-.8px}
 <div class="toast" id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
 <script>
 var D={mon:[],tue:[],wed:[],thu:[],fri:[],sat:[],sun:[]};
-var CUR='mon';var CY=2026,CM=11;var saving=false;
+var CUR='mon';var saving=false;
 var DK=['mon','tue','wed','thu','fri','sat','sun'];
 var DN=['Po','Ut','St','Ct','Pa','So','Ne'];
-var MO=['Leden','Unor','Brezen','Duben','Kveten','Cerven','Cervenec','Srpen','Zari','Rijon','Listopad','Prosinec'];
 function load(){
   fetch('/api/schedule').then(function(r){return r.json()}).then(function(d){
-    D=d.days;updateAll();renderDays();renderHours();renderCal();loadHist();
+    D=d.days;updateAll();renderDays();renderHours();loadHist();
   });
 }
 function updateAll(){
@@ -205,7 +196,7 @@ function renderDays(){
   var el=document.getElementById('days');var h='';
   for(var i=0;i<7;i++){
     var k=DK[i];var has=D[k].length>0;
-    h+='<div class="day-btn '+(k===CUR?'active':'')+(has?' has-slots':'')+'" onclick="setDay(\\''+k+'\\')">'+DN[i]+'<div class="dot"></div></div>';
+    h+='<div class="day-btn '+(k===CUR?'active':'')+(has?' has-slots':'')+'" onclick="setDay(\''+k+'\')">'+DN[i]+'<div class="dot"></div></div>';
   }
   el.innerHTML=h;
 }
@@ -233,45 +224,35 @@ function quickSet(n){
   var arr=D[CUR];arr.length=0;
   if(n>0){var step=Math.floor(24/n);for(var i=0;i<n;i++)arr.push(i*step);}
   doSave();
-  showToast('&#10003;',DN[DK.indexOf(CUR)]+': '+n+'x');
 }
 function doSave(){
   saving=true;
   fetch('/api/schedule',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({days:D})})
-  .then(function(r){return r.json()}).then(function(){
-    saving=false;renderDays();renderHours();renderCal();updateAll();showSaved();
+  .then(function(r){
+    saving=false;
+    if(!r.ok) return r.json().then(function(d){showError(d.err);});
+    return r.json();
+  }).then(function(d){
+    if(d && d.ok){renderDays();renderHours();updateAll();showSaved();}
   }).catch(function(e){
-    saving=false;showToast('&#9888;&#65039;','Ulozeni selhalo: '+e);
+    saving=false;showError('Network: '+e);
   });
 }
 function showSaved(){
   var el=document.getElementById('saveInd');
+  document.getElementById('saveIcon').className='check';
+  document.getElementById('saveIcon').innerHTML='&#10003;';
   document.getElementById('saveText').textContent='Ulozeno '+new Date().toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
   el.classList.add('show');
   setTimeout(function(){el.classList.remove('show');},3000);
 }
-function calNav(dir){
-  CM+=dir;
-  if(CM<0){CM=11;CY--;}
-  if(CM>11){CM=0;CY++;}
-  renderCal();
-}
-function renderCal(){
-  document.getElementById('calTitle').textContent=MO[CM]+' '+CY;
-  var el=document.getElementById('calGrid');
-  var first=new Date(CY,CM,1).getDay();
-  var dim=new Date(CY,CM+1,0).getDate();
-  var today=new Date();
-  var h=['Po','Ut','St','Ct','Pa','So','Ne'].map(function(d){return '<div class="hd">'+d+'</div>';}).join('');
-  for(var i=0;i<first;i++)h+='<div class="cd empty"></div>';
-  for(var d=1;d<=dim;d++){
-    var dt=new Date(CY,CM,d);
-    var dow=DK[(dt.getDay()+6)%7];
-    var hasVote=D[dow].length>0;
-    var isToday=(dt.toDateString()===today.toDateString());
-    h+='<div class="cd'+(isToday?' today':'')+(hasVote?' has-vote':'')+'">'+d+'</div>';
-  }
-  el.innerHTML=h;
+function showError(msg){
+  var el=document.getElementById('saveInd');
+  document.getElementById('saveIcon').className='err';
+  document.getElementById('saveIcon').innerHTML='&#10007;';
+  document.getElementById('saveText').textContent=msg;
+  el.classList.add('show');
+  setTimeout(function(){el.classList.remove('show');},5000);
 }
 function loadHist(){
   fetch('/api/history').then(function(r){return r.json()}).then(function(h){
