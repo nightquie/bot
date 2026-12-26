@@ -23,12 +23,241 @@
     }
   ],
   "days": {
-    "mon": [6,12,18,23],
-    "tue": [6,12,18,23],
-    "wed": [6,12,18,23],
-    "thu": [6,12,18,23],
-    "fri": [6,12,18,23],
-    "sat": [6,12,18,23],
-    "sun": [6,12,18,23]
-  }
-}   
+    "mon": [
+      6,
+      12,
+      18,
+      23
+    ],
+    "tue": [
+      6,
+      12,
+      18,
+      23
+    ],
+    "wed": [
+      6,
+      12,
+      18,
+      23
+    ],
+    "thu": [
+      6,
+      12,
+      18,
+      23
+    ],
+    "fri": [
+      6,
+      12,
+      18,
+      23
+    ],
+    "sat": [
+      6,
+      12,
+      18,
+      23
+    ],
+    "sun": [
+      6,
+      12,
+      18,
+      23
+    ]
+  },
+  "cookies": [
+    {
+      "name": "_GRECAPTCHA",
+      "value": "09AKhCRwgvAsKhaxQgBL2UitVE9viuT_tSDoOK8A6E15fbirGpajkU5H_fBYt0EEqh-vbuq4TBBJtuOayfXtP8M-Y",
+      "domain": "www.google.com",
+      "path": "/recaptcha",
+      "expires": 1813855680.080218,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "ccs",
+      "value": "5776c4c8-e642-4fb7-9269-5e180e962ad6",
+      "domain": "czech-craft.eu",
+      "path": "/",
+      "expires": 1798907874.791107,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "session",
+      "value": "eyJfZnJlc2giOmZhbHNlLCJjc3JmX3Rva2VuIjoiMGQ5NGVmZjM5NzYyNjNkYzY1OTU0MDIwZmUzYzM0NTQzZWZiNzFlMyJ9.ay_tYg.h-aCn3lbkUbvozI20r7DvykRJ8U",
+      "domain": ".czech-craft.eu",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_ga",
+      "value": "GA1.1.348854339.1798303076",
+      "domain": ".czech-craft.eu",
+      "path": "/",
+      "expires": 1832863075.53732,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "cf_clearance",
+      "value": "CkKOplghXfdM6J8R5MpDUROVMf9HQXGhN6f7jihdymygZXoVXphlas9-i5FzsNd_H2aF4ncLrRdfB54kWgO6JofO6s006y4kpTXTvW4j1KuRhJ06o-1Lqwek-3qtlggv3Lqp5wAdwFQu-J1SNYptC3-JoP24CYxAddHtkSLh9ekCsVYPR85S9Fgut_C5B3kwzu80fpMUhnfJ3zk12e9YkKXLO_WFugpdBl4jn7Nwx5zPGlZ3oNvvmWjaUrtA1psYQK-E6KvYcAN264dIAOH6eDAkskwrBjL2q2_ddcUWh5_ZLrBpTyKckQlKu6alHsw2Vw6RluFNdVELQr3eGO1NJ69iXH1qk-3bb4zXnLILYcXHgeqh74ZQ8bb87VqpH3Id11A21VLjmrDi8fa_SSwSP_m72dPsPAKjTT1WQTSx1QXTAuC-Zm34shC6bTyOtqwzkcKsMUFVmBLYzWrHpR2zOF6fIvdGDw758AYEjcv_YYl0XlUAoDJck-n6PPlIazTzO8taFyALEIyQpUtbe6EctSUIQD_s0yuGIynw84hC-clk3zDlPNoIxcVNYMkLlJPOPIfh1-Psm7ACxUZnJ5nTzISYBvdzDsa591quMhW809i06KurMP3q8PpCLXDgHfunLokv3pD7svyVk7seOhdcpXVj7_t4VzjKWNkGj4rvY_Uyo0ceGsnTJpK1h61C5O_EwdGfqhLg8iSjY7e0j1qKwI66D9zAdLGA9iz32AvlhFdgKvmKUkIffRpGMEEGtjtkaAbPIRr1MMt5shEDV7kQpb8st2S5Uv8mXrEq-lFbqSqBpKK0SWnhsuGWVgI3SMy56uLn7I6JhWvYX69SIpdL1iex9UVEEYOQQXdpW3HL08Ig6oRTY4BIemPmlpLvKhVXh3HmvtsXF554dlxydS5vCOqTrQ4Fg-LOSnMKTlPKQW7uEeQfnGEGHSLomvYNwmPb0_-uwCfW12nw0A",
+      "domain": ".czech-craft.eu",
+      "path": "/",
+      "expires": 1829839075.643205,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None",
+      "partitionKey": "https://czech-craft.eu",
+      "_crHasCrossSiteAncestor": false
+    },
+    {
+      "name": "XSRF-TOKEN",
+      "value": "eyJpdiI6IjFFcXVwZVhZSlk5MlU1dXNRdlEwNGc9PSIsInZhbHVlIjoibnQ4a3V5MVlZT0xSVWNTWC83SVpWU2wreGhmaVNOOUFYd3RFaG5nb1Z4bm56N2FGT3BGOTRjbU5yb2xjZkprL1FpMDFTUnpvcktDL1JHSXdQRXY4UG5uajVDaUZLMVVIeCtiZEFBNE5OSkNLVDJnSldGZTk2eUpldDhXQWJic0YiLCJtYWMiOiI3MzgzOTRlNTRiYjVkODg1OGYyNzQ4NjlkMGMzMDQ1NmMzNjYzMDMzN2U3MGEwY2E2YjE3ZmVhNDI3MzNhYTU2IiwidGFnIjoiIn0%3D",
+      "domain": "minecraftservery.eu",
+      "path": "/",
+      "expires": 1798310481.053801,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "minecraftservery_session",
+      "value": "eyJpdiI6Ik1FTDh4SjVCenBkVXFhMmsyamxweVE9PSIsInZhbHVlIjoiUm5nMXdDVzBoVXVaUzNvMzV2c3VhSG5GcGpJb2pDL2dqUmc0bTZNTDFlVkFONGdiNmNLK3pKY2ZhR2J6U1V3Z0ZxczZCZ0R3MU14ck1KMXlLejRNQ0R1cjlDMDRYMHdndUhoaWJWdmxaaWtzUXRRSytNMTRkdGZqZm5jVkpKZ24iLCJtYWMiOiI2ZjIzMDJkOTM5ODJlNmE2ZDIwNGUxMjM0ZmQzOTA4NjlmMDFjMDI0NzZlZmIwNTc5YjFhOTNjZWZkZmZmNTAwIiwidGFnIjoiIn0%3D",
+      "domain": "minecraftservery.eu",
+      "path": "/",
+      "expires": 1798310481.053871,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_ga_ECVHD6GMKY",
+      "value": "GS2.1.s1798303075$o1$g1$t1798303281$j60$l0$h0",
+      "domain": ".czech-craft.eu",
+      "path": "/",
+      "expires": 1832863281.084469,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_ga_FXM95V5HR2",
+      "value": "GS2.1.s1798303075$o1$g1$t1798303281$j60$l0$h0",
+      "domain": ".czech-craft.eu",
+      "path": "/",
+      "expires": 1832863281.09497,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "cf_zaraz_client",
+      "value": "",
+      "domain": ".minecraftservery.eu",
+      "path": "/",
+      "expires": 1829839281.876144,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "cfzs_google-analytics_v4",
+      "value": "%7B%22fhxJ_pageviewCounter%22%3A%7B%22v%22%3A%221%22%7D%7D",
+      "domain": ".minecraftservery.eu",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_nss",
+      "value": "1",
+      "domain": "craftlist.cz",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Strict"
+    },
+    {
+      "name": "PHPSESSID",
+      "value": "a191e3b348a0d0195cad5bcbec101b68",
+      "domain": "craftlist.cz",
+      "path": "/",
+      "expires": 1832863661.018674,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "cfz_google-analytics_v4",
+      "value": "%7B%22fhxJ_engagementDuration%22%3A%7B%22v%22%3A%220%22%2C%22e%22%3A1829839661174%7D%2C%22fhxJ_engagementStart%22%3A%7B%22v%22%3A%221798303661174%22%2C%22e%22%3A1829839661174%7D%2C%22fhxJ_counter%22%3A%7B%22v%22%3A%222%22%2C%22e%22%3A1829839661174%7D%2C%22fhxJ_ga4sid%22%3A%7B%22v%22%3A%221723831434%22%2C%22e%22%3A1798305461174%7D%2C%22fhxJ_session_counter%22%3A%7B%22v%22%3A%221%22%2C%22e%22%3A1829839661174%7D%2C%22fhxJ_ga4%22%3A%7B%22v%22%3A%229434c0c1-6b94-4eb9-9580-da37eef2d98c%22%2C%22e%22%3A1829839661174%7D%2C%22fhxJ_let%22%3A%7B%22v%22%3A%221798303661174%22%2C%22e%22%3A1829839661174%7D%7D",
+      "domain": ".minecraftservery.eu",
+      "path": "/",
+      "expires": 1829839661.187715,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_pk_id.15.f3f6",
+      "value": "6a99c0a52091a774.1798303663.",
+      "domain": "craftlist.cz",
+      "path": "/",
+      "expires": 1832258863,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_pk_ses.15.f3f6",
+      "value": "1",
+      "domain": "craftlist.cz",
+      "path": "/",
+      "expires": 1798305462,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "__gpa",
+      "value": "RD=x4WteVTcUaef2Sfj-FoRVLvwJSlzo8BEH:T=1798303662949:RT=1798303661387:S=NHHHjAaGOfMyD4WjBG5Gekwbwc5jn",
+      "domain": "craftlist.cz",
+      "path": "/",
+      "expires": 1829839662,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_ga_C5HMCD9VMR",
+      "value": "GS2.1.s1798303663$o1$g0$t1798303663$j60$l0$h0",
+      "domain": ".craftlist.cz",
+      "path": "/",
+      "expires": 1832863663.017839,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_ga",
+      "value": "GA1.1.1880451092.1798303663",
+      "domain": ".craftlist.cz",
+      "path": "/",
+      "expires": 1832863663.018173,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ]
+}
