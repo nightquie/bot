@@ -10,10 +10,22 @@ GH = "https://api.github.com/repos/" + GH_USER + "/" + GH_REPO
 H = {"Authorization": "token " + TOKEN, "Accept": "application/vnd.github+json"}
 MIN_GAP = 150
 
+DEFAULT_DAYS = {
+    "mon":[6,12,18,23],"tue":[6,12,18,23],"wed":[6,12,18,23],
+    "thu":[6,12,18,23],"fri":[6,12,18,23],"sat":[6,12,18,23],"sun":[6,12,18,23]
+}
+
 def get_cfg():
-    r = requests.get(GH + "/contents/config.json", headers=H, timeout=30)
-    data = r.json()
-    return json.loads(base64.b64decode(data["content"]))
+    try:
+        r = requests.get(GH + "/contents/config.json", headers=H, timeout=30)
+        if r.status_code != 200:
+            return {"sites": [], "days": DEFAULT_DAYS}
+        data = r.json()
+        if "content" not in data:
+            return {"sites": [], "days": DEFAULT_DAYS}
+        return json.loads(base64.b64decode(data["content"]))
+    except Exception:
+        return {"sites": [], "days": DEFAULT_DAYS}
 
 def save_cfg(cfg):
     c = base64.b64encode(json.dumps(cfg, indent=2).encode()).decode()
@@ -87,10 +99,7 @@ def sched():
                      headers=H, json={"message":"upd","content":c}, timeout=30)
         return jsonify({"ok":1})
     cfg = get_cfg()
-    return jsonify({"days": cfg.get("days", {
-        "mon":[6,12,18,23],"tue":[6,12,18,23],"wed":[6,12,18,23],
-        "thu":[6,12,18,23],"fri":[6,12,18,23],"sat":[6,12,18,23],"sun":[6,12,18,23]
-    })})
+    return jsonify({"days": cfg.get("days", DEFAULT_DAYS)})
 
 @app.route("/api/history")
 def hist():
@@ -101,7 +110,11 @@ def hist():
 def results():
     try:
         r = requests.get(GH + "/contents/results.json", headers=H, timeout=30)
+        if r.status_code != 200:
+            return jsonify({"time":"", "results":[]})
         data = r.json()
+        if "content" not in data:
+            return jsonify({"time":"", "results":[]})
         return jsonify(json.loads(base64.b64decode(data["content"])))
     except Exception:
         return jsonify({"time":"", "results":[]})
@@ -210,7 +223,7 @@ function renderDays(){
   var el=document.getElementById('days');var h='';
   for(var i=0;i<7;i++){
     var k=DK[i];var has=D[k].length>0;
-    h+='<div class="day-btn '+(k===CUR?'active':'')+(has?' has-slots':'')+'" onclick="setDay(\''+k+'\')">'+DN[i]+'<div class="dot"></div></div>';
+    h+='<div class="day-btn '+(k===CUR?'active':'')+(has?' has-slots':'')+'" onclick="setDay(\\''+k+'\\')">'+DN[i]+'<div class="dot"></div></div>';
   }
   el.innerHTML=h;
 }
