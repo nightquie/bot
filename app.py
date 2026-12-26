@@ -11,9 +11,9 @@ H = {"Authorization": "token " + TOKEN, "Accept": "application/vnd.github+json"}
 MIN_GAP = 150
 
 def get_cfg():
-    r = requests.get(
-        "https://raw.githubusercontent.com/" + GH_USER + "/" + GH_REPO + "/main/config.json")
-    return r.json()
+    r = requests.get(GH + "/contents/config.json", headers=H)
+    data = r.json()
+    return json.loads(base64.b64decode(data["content"]))
 
 def save_cfg(cfg):
     c = base64.b64encode(json.dumps(cfg, indent=2).encode()).decode()
@@ -238,7 +238,11 @@ function quickSet(n){
 function doSave(){
   saving=true;
   fetch('/api/schedule',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({days:D})})
-  .then(function(){saving=false;renderDays();renderHours();renderCal();updateAll();showSaved();});
+  .then(function(r){return r.json()}).then(function(){
+    saving=false;renderDays();renderHours();renderCal();updateAll();showSaved();
+  }).catch(function(e){
+    saving=false;showToast('&#9888;&#65039;','Ulozeni selhalo: '+e);
+  });
 }
 function showSaved(){
   var el=document.getElementById('saveInd');
