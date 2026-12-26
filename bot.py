@@ -4,14 +4,30 @@ from patchright.sync_api import sync_playwright
 from pypasser.captcha import recaptcha, turnstile
 import ddddocr
 
-def rand_wait(min_s=120, max_s=600):
-    s = random.randint(min_s, max_s)
-    print("Wait: " + str(s) + "s")
+def human_wait(base_min=120, base_max=600):
+    """Zakladni prodleva + mezirka (pausa uprostred)."""
+    total = random.gauss((base_min + base_max) / 2, (base_max - base_min) / 4)
+    total = max(base_min, min(base_max, total))
+    # mezirka: 30-50% prodlevy je "aktivni", zbytek je pauza
+    active = total * random.uniform(0.3, 0.5)
+    pause = total - active
+    time.sleep(active)
+    # mezirka (simulace scrollu / cteni)
+    time.sleep(random.uniform(2, 8))
+    time.sleep(pause)
+    print("Wait: " + str(int(total)) + "s (active " + str(int(active)) + " + pause " + str(int(pause)) + ")")
+
+def micro_pause():
+    """Kratka mezirka mezi akcemi - 2-15s, obcas delsi."""
+    if random.random() < 0.2:
+        s = random.uniform(15, 30)
+    else:
+        s = random.uniform(2, 12)
     time.sleep(s)
 
-def rand_short(min_s=3, max_s=8):
-    s = random.uniform(min_s, max_s)
-    time.sleep(s)
+def type_like(text):
+    """Simulace psani - ale tady se nepouziva, jen prodleva."""
+    time.sleep(random.uniform(1, 3))
 
 user = os.environ["GH_USER"]
 repo = os.environ["GH_REPO"]
@@ -58,9 +74,9 @@ def solve(page):
             print("CAPTCHA OCR: " + digits)
             for d in digits:
                 frame.locator("[id='" + d + "']").click()
-                time.sleep(random.uniform(1.5, 4))
+                time.sleep(random.uniform(1.5, 5))
             frame.get_by_role("button", name="Ovirit").click()
-            page.wait_for_timeout(random.randint(3000, 8000))
+            page.wait_for_timeout(random.randint(3000, 10000))
             break
         except Exception:
             continue
@@ -88,17 +104,24 @@ with sync_playwright() as pw:
 
     for i, site in enumerate(cfg["sites"]):
         if i > 0:
-            rand_wait(120, 600)
+            human_wait(120, 600)
+        # Nacteni - jako by clovek cital
         page.goto(site["url"], timeout=45000)
-        page.wait_for_timeout(random.randint(5000, 15000))
-        page.mouse.wheel(0, random.randint(100, 400))
-        time.sleep(random.uniform(1, 3))
+        page.wait_for_timeout(random.randint(4000, 12000))
+        # Scroll jako by clovek listoval
+        for _ in range(random.randint(1, 3)):
+            page.mouse.wheel(0, random.randint(150, 500))
+            time.sleep(random.uniform(1, 4))
+        # CAPTCHA
         solve(page)
-        rand_short(3, 10)
+        # Mezirka pred akci
+        micro_pause()
+        # Akce
         for act in site["actions"]:
-            time.sleep(random.uniform(2, 6))
+            micro_pause()
             eval(act)
-            time.sleep(random.uniform(2, 5))
-        page.wait_for_timeout(random.randint(3000, 8000))
+            time.sleep(random.uniform(1, 4))
+        # Mezirka po akci
+        time.sleep(random.uniform(3, 10))
 
     page.close()   
