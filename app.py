@@ -15,6 +15,15 @@ DEFAULT_DAYS = {
     "thu":[6,12,18,23],"fri":[6,12,18,23],"sat":[6,12,18,23],"sun":[6,12,18,23]
 }
 
+def get_file_sha(path):
+    try:
+        r = requests.get(GH + "/contents/" + path, headers=H, timeout=30)
+        if r.status_code != 200:
+            return None
+        return r.json().get("sha")
+    except Exception:
+        return None
+
 def get_cfg():
     try:
         r = requests.get(GH + "/contents/config.json", headers=H, timeout=30)
@@ -29,10 +38,14 @@ def get_cfg():
 
 def save_cfg(cfg):
     c = base64.b64encode(json.dumps(cfg, indent=2).encode()).decode()
+    sha = get_file_sha("config.json")
+    payload = {"message":"upd","content":c}
+    if sha:
+        payload["sha"] = sha
     r = requests.put(GH + "/contents/config.json", headers=H,
-                     json={"message":"upd","content":c}, timeout=30)
+                     json=payload, timeout=30)
     if r.status_code >= 400:
-        raise Exception("Save failed: " + str(r.status_code))
+        raise Exception("Save failed: " + str(r.status_code) + " " + r.text[:100])
 
 def last_run():
     d = requests.get(GH + "/actions/runs?status=success&per_page=1",
@@ -95,8 +108,12 @@ def sched():
         yml += "          export DISPLAY=:99\n"
         yml += "          python bot.py\n"
         c = base64.b64encode(yml.encode()).decode()
+        sha = get_file_sha(".github/workflows/bot.yml")
+        payload = {"message":"upd","content":c}
+        if sha:
+            payload["sha"] = sha
         requests.put(GH + "/contents/.github/workflows/bot.yml",
-                     headers=H, json={"message":"upd","content":c}, timeout=30)
+                     headers=H, json=payload, timeout=30)
         return jsonify({"ok":1})
     cfg = get_cfg()
     return jsonify({"days": cfg.get("days", DEFAULT_DAYS)})
@@ -106,18 +123,18 @@ def hist():
     d = requests.get(GH + "/actions/runs?per_page=20", headers=H, timeout=30).json()
     return jsonify(d.get("workflow_runs", [])[:20])
 
-@app.route("/api/results")
-def results():
+@app.route("/api/vote-history")
+def vote_hist():
     try:
-        r = requests.get(GH + "/contents/results.json", headers=H, timeout=30)
+        r = requests.get(GH + "/contents/vote_history.json", headers=H, timeout=30)
         if r.status_code != 200:
-            return jsonify({"time":"", "results":[]})
+            return jsonify([])
         data = r.json()
         if "content" not in data:
-            return jsonify({"time":"", "results":[]})
+            return jsonify([])
         return jsonify(json.loads(base64.b64decode(data["content"])))
     except Exception:
-        return jsonify({"time":"", "results":[]})
+        return jsonify([])
 
 @app.route("/")
 def ui():
@@ -170,6 +187,10 @@ header h1{font-size:1.4em;font-weight:800;letter-spacing:-.8px}
 .hist-info .time{font-weight:600;font-size:.95em}
 .hist-info .rel{font-size:.75em;color:var(--dim);margin-top:1px}
 .hist-dur{font-size:.7em;color:var(--dim);font-weight:600;background:var(--bg);padding:3px 8px;border-radius:6px}
+.sites-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.site-tag{font-size:.7em;padding:4px 8px;border-radius:6px;font-weight:600}
+.site-tag.ok{background:var(--green-bg);color:var(--green)}
+.site-tag.fail{background:var(--red-bg);color:var(--red)}
 .empty{text-align:center;padding:30px 0;color:var(--dim);font-size:.9em}
 .empty-icon{font-size:2em;margin-bottom:8px;opacity:.5}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--card);border:1px solid var(--border);padding:14px 24px;border-radius:var(--radius);font-size:.9em;font-weight:600;transition:transform .3s cubic-bezier(.4,0,.2,1);z-index:99;box-shadow:0 10px 40px rgba(0,0,0,.5);display:flex;align-items:center;gap:8px}
@@ -198,10 +219,6 @@ header h1{font-size:1.4em;font-weight:800;letter-spacing:-.8px}
 <div class="card">
 <div class="card-header"><span class="card-title">Historie</span><span class="card-sub" id="histCount"></span></div>
 <div id="hist"></div>
-</div>
-<div class="card" id="sitesCard" style="display:none">
-<div class="card-header"><span class="card-title">Posledni beh - weby</span></div>
-<div id="sites"></div>
 </div>
 <div class="toast" id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
 <script>
@@ -298,19 +315,25 @@ function loadHist(){
     }
     el.innerHTML=html;
     document.getElementById('lastRun').textContent='Posledni: '+relTime(h[0].created_at);
-    fetch('/api/results').then(function(r2){return r2.json()}).then(function(res){
-      if(res.results&&res.results.length){
-        document.getElementById('sitesCard').style.display='block';
-        var sh='';
-        for(var j=0;j<res.results.length;j++){
-          var s=res.results[j];
-          var sI=s.status==='ok'?'&#10003;':'&#10005;';
-          var sC=s.status==='ok'?'ok':'err';
-          sh+='<div class="hist-item"><div class="hist-icon '+sC+'">'+sI+'</div><div class="hist-info"><div class="time">'+s.url+'</div>'+(s.err?'<div class="rel">'+s.err+'</div>':'')+'</div></div>';
-        }
-        document.getElementById('sites').innerHTML=sh;
+    loadVoteHist();
+  });
+}
+function loadVoteHist(){
+  fetch('/api/vote-history').then(function(r){return r.json()}).then(function(vh){
+    if(!vh||!vh.length)return;
+    var el=document.getElementById('hist');
+    for(var i=0;i<Math.min(vh.length,10);i++){
+      var run=vh[i];
+      var tags='';
+      for(var j=0;j<run.results.length;j++){
+        var s=run.results[j];
+        var cls=s.status==='ok'?'ok':'fail';
+        var icon=s.status==='ok'?'&#10003;':'&#10005;';
+        tags+='<span class="site-tag '+cls+'">'+icon+' '+s.url+'</span>';
       }
-    });
+      var row='<div class="sites-row" style="padding:4px 0 8px 44px">'+tags+'</div>';
+      el.insertAdjacentHTML('beforeend',row);
+    }
   });
 }
 function relTime(iso){
