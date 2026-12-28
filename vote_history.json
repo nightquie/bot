@@ -1,5 +1,24 @@
 [
   {
+    "time": "2026-12-28T02:45:49.664875",
+    "results": [
+      {
+        "url": "czech-craft.eu",
+        "status": "fail",
+        "err": "Locator.check: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"#privacy\")\n"
+      },
+      {
+        "url": "minecraftservery.eu",
+        "status": "ok"
+      },
+      {
+        "url": "craftlist.cz",
+        "status": "fail",
+        "err": "Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Hlaso"
+      }
+    ]
+  },
+  {
     "time": "2026-12-26T23:32:01.309980",
     "results": [
       {
