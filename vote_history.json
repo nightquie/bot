@@ -1,5 +1,23 @@
 [
   {
+    "time": "2026-12-30T23:34:34.715751",
+    "results": [
+      {
+        "url": "czech-craft.eu",
+        "status": "fail",
+        "err": "Locator.check: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"#privacy\")\n"
+      },
+      {
+        "url": "minecraftservery.eu",
+        "status": "ok"
+      },
+      {
+        "url": "craftlist.cz",
+        "status": "ok"
+      }
+    ]
+  },
+  {
     "time": "2026-12-30T19:27:13.224714",
     "results": [
       {
