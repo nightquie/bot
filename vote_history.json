@@ -1,5 +1,23 @@
 [
   {
+    "time": "2026-12-31T19:31:04.073359",
+    "results": [
+      {
+        "url": "czech-craft.eu",
+        "status": "fail",
+        "err": "Page.goto: net::ERR_NAME_NOT_RESOLVED at https://czech-craft.eu/server/mcrybar/vote/?user=Nightquie\n"
+      },
+      {
+        "url": "minecraftservery.eu",
+        "status": "ok"
+      },
+      {
+        "url": "craftlist.cz",
+        "status": "ok"
+      }
+    ]
+  },
+  {
     "time": "2026-12-30T23:34:34.715751",
     "results": [
       {
